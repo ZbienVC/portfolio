@@ -1,8 +1,8 @@
-# zachbienstock.com
+<p align="center"><img src=".github/readme/banner.png" alt="Zach Bienstock: the portfolio of a finance ops analyst who builds his own software" width="100%"></p>
 
-The portfolio of a finance ops analyst who builds his own software: one site you can read in a minute, or walk through as a fox in a snowy 3D camp.
+The portfolio of a finance ops analyst who builds his own software: one site you can read in a minute, plus a snowy 3D camp you can walk through.
 
-![The 3D basecamp: a low-poly fox in a snowy clearing, with landmarks for Projects, About, Experience, Life, Skills and Contact](public/work/basecamp.webp)
+<p align="center"><img src=".github/readme/figures.svg" alt="15 projects on show, 3 hand-built visual engines, 22 tests on the API guard rails" width="760"></p>
 
 **Live:** [zachbienstock.com](https://zachbienstock.com)
 
@@ -11,19 +11,42 @@ The portfolio of a finance ops analyst who builds his own software: one site you
 Two sites built on top of one content file:
 
 - **Classic** (`/`, the home page): the operating statement. A fast, reading-first site whose hero checks every live project from your browser as the page loads.
-- **3D basecamp** (pictured): a snowy scene where a fox walks you between landmarks. It opens in a window near the end of the classic page (an iframe, meaning a page inside a page, at `/?3d&embed`, loaded only when you walk in), or full page at `/?3d`.
+- **3D basecamp** (`/?3d`): a snowy scene where a dog guides you between landmarks. It is off the classic page for now, but `/?3d` still opens it full page.
+
+![The 3D basecamp: a low-poly guide animal in a snowy clearing at dusk, with landmarks for Projects, About, Experience, Life, Skills and Contact](public/work/basecamp.webp)
 
 Each mode ships as its own chunk (a separate download) with its own stylesheet, so they never share a document and the classic site stays fast.
 
+## How it works
+
+```mermaid
+flowchart LR
+  content["One content file<br/>every fact on the site"] --> classic["Classic site"]
+  content --> camp["3D basecamp"]
+  content --> ai["AI assistant<br/>rate limited"]
+  robot["Robot records<br/>demo clips"] --> classic
+  classic --> live["Visitor's browser checks<br/>each project is live"]
+```
+
 ## Why it's interesting
 
-- **One source of truth.** Every fact on the site lives in `src/content/portfolio.js`. The classic site, the 3D camp and the AI assistant all read the same file, so nothing drifts out of sync.
+- **One source of truth.** Every fact lives in `src/content/portfolio.js`. The classic site, the 3D camp and the AI assistant all read it, so nothing drifts.
 - **Hand-built visual engines, no libraries.** A WebGL shader gradient, split-flap letter drums and a pencil-note generator, all in `src/classic/engines/`.
-- **A live status board.** The hero pings each project straight from the visitor's browser and times the answer, so "it's live" is shown, not claimed.
-- **An AI assistant with guard rails.** Its answers are built from that same content file, and both serverless functions are rate-limited per visitor, with 22 tests covering the limits and input caps.
-- **Demo clips recorded by a robot.** One click on a GitHub Action opens each project's live site in a headless browser (a browser with no screen) and records fresh clips for the Work section.
+- **A live status line.** The hero pings each project straight from the visitor's browser and times the answer, so "it's live" is shown, not claimed.
+- **An AI assistant with guard rails.** Both serverless functions are rate-limited per visitor, with 22 tests covering the limits and input caps.
+- **Demo clips recorded by a robot.** One click on a GitHub Action opens each project's live site in a headless browser (a browser with no screen) and records fresh clips. The Work section plays them on a 3D laptop:
 
-**Stack:** React 19, TypeScript, Tailwind v4, Motion, React Three Fiber and three.js (with cannon-es physics) for the 3D camp, Vite, and Vercel serverless functions.
+<p align="center">
+  <img src="public/demos/hookline-laptop.webp" alt="Recorded visit: the Hookline landing page" width="32%">
+  <img src="public/demos/unearth-laptop.webp" alt="Recorded visit: the unearth upload screen" width="32%">
+  <img src="public/demos/wakerush-laptop.webp" alt="Recorded visit: the Wake Rush landing page" width="32%">
+</p>
+
+## Built with
+
+<img src=".github/readme/stack.svg" alt="Built with React 19, TypeScript, Tailwind v4, Motion, three.js, React Three Fiber, Vite, Vercel and GitHub Actions" width="860">
+
+The 3D camp also uses cannon-es for physics.
 
 ## Run it
 
@@ -47,8 +70,9 @@ Both are rate-limited per visitor IP: chat allows 10 questions a minute and 60 a
 | `src/content/portfolio.js` | Every fact on the site: profile, roles, projects, photos. Both modes and the AI read it. |
 | `src/classic/` | The classic site (React 19, TypeScript, Tailwind v4, Motion). |
 | `src/classic/engines/` | Dependency-free engines from [Atelier](https://github.com/ZbienVC/atelier)'s motion lab: the WebGL shader gradient, split-flap drums, and the pencil-annotation generator. |
-| `src/classic/lib/pings.ts` | The status board: `HEAD` requests in `no-cors` mode, timed in the browser. |
+| `src/classic/lib/pings.ts` | The live check: `HEAD` requests in `no-cors` mode, timed in the browser. |
 | `src/hub/`, `src/journey/` | The 3D mode (React Three Fiber). |
+| `scripts/capture/` | The robot that records the demo clips in `public/demos/`. |
 | `public/work/` | Screenshots of the live sites (cover, full page, phone). |
 | `DESIGN.md` | Both identities: palette, type, signatures, what each one refuses. |
 
