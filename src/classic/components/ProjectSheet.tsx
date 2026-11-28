@@ -242,7 +242,9 @@ export function ProjectSheet({ id, sharedId, onClose, onNavigate }: SheetProps) 
 /** The top of the sheet: a laptop that plays the project's recorded visit (or shows the live site). */
 function SheetStage({ project: p, sharedId, live }: { project: Project; sharedId?: string | null; live: boolean }) {
   const [noClip, setNoClip] = useState(() => !canPlayClips());
-  const hasDemo = DEMO_IDS.has(p.id) && !noClip;
+  // People who asked their device for less motion get the still screenshot, not a looping clip.
+  const reduce = useReducedMotionPref();
+  const hasDemo = DEMO_IDS.has(p.id) && !noClip && !reduce;
   return (
     <div className="relative overflow-hidden rounded-xl bg-paper-2 shadow-[inset_0_0_0_1px_var(--rule)]">
       <div className="relative px-[7%] pt-[6%] pb-[8%]">
