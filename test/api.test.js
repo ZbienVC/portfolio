@@ -273,6 +273,18 @@ describe('api/contact', () => {
   const note = (extra) => ({ name: 'Ada', email: 'ada@example.com', message: 'Loved the site.', ...extra });
   const emailHtml = () => JSON.parse(upstream.find((r) => r.url.startsWith('https://api.resend.com/')).body).html;
 
+  it('tells the visitor when neither the email nor the text went through', async () => {
+    reply = () => new Response('nope', { status: 500 });
+    const res = await call(contact, { body: note() });
+    assert.equal(res.statusCode, 502);
+    assert.equal(res.body.success, undefined);
+  });
+
+  it('still succeeds when only one channel works', async () => {
+    reply = (url) => (url.startsWith('https://api.twilio.com/') ? Response.json({ message: 'bad' }, { status: 400 }) : Response.json({ id: 'stub' }));
+    assert.equal((await call(contact, { body: note() })).statusCode, 200);
+  });
+
   it('sends a normal message by email and text', async () => {
     const res = await call(contact, { body: note({ conversation: [{ role: 'user', content: '<b>hi</b>' }] }) });
     assert.equal(res.statusCode, 200);

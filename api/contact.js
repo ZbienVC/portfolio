@@ -57,6 +57,7 @@ export default async function handler(req, res) {
   const twilioTo = process.env.TWILIO_TO_NUMBER; // your cell
 
   const errors = [];
+  let delivered = 0; // channels that really accepted the message
 
   // ── Email via Resend ─────────────────────────────────────
   if (resendKey) {
@@ -69,7 +70,7 @@ export default async function handler(req, res) {
           }</div>`
         : '';
 
-      await fetch('https://api.resend.com/emails', {
+      const resendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${resendKey}`,
@@ -94,6 +95,8 @@ export default async function handler(req, res) {
           `,
         }),
       });
+      if (resendRes.ok) delivered++;
+      else errors.push(`Email failed: Resend said ${resendRes.status}`);
     } catch (e) {
       errors.push('Email failed: ' + e.message);
     }
@@ -120,8 +123,10 @@ export default async function handler(req, res) {
         }
       );
 
-      if (!twilioRes.ok) {
-        const e = await twilioRes.json();
+      if (twilioRes.ok) {
+        delivered++;
+      } else {
+        const e = await twilioRes.json().catch(() => ({}));
         errors.push('SMS failed: ' + (e.message || 'Unknown error'));
       }
     } catch (e) {
@@ -133,6 +138,10 @@ export default async function handler(req, res) {
     console.error('Contact errors:', errors);
   }
 
-  // Always return success to user even if notifications had issues
+  // Say so when nothing got through, so the form shows "try again" instead of
+  // telling a visitor their message was sent when it was lost.
+  if (delivered === 0) {
+    return res.status(502).json({ error: "Your message didn't go through. Please try again, or email me directly." });
+  }
   return res.status(200).json({ success: true });
 }
